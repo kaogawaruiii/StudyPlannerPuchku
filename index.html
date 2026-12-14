@@ -1,0 +1,562 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Study Nook</title>
+<meta name="claude:search" content="A pink crochet study planner with a calendar, subjects and topics, a backlog bin, exam countdowns, study hour charts, streak rewards and sweet reminders.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Caveat:wght@700&family=Cherry+Bomb+One&family=Nunito:wght@600;800&display=swap">
+<style>
+/* layout: scalloped header, stitched cards; home = meters + streak, then calendar beside day list */
+:root{color-scheme:light;--bg:#ffd9e6;--paper:#fff8f5;--ink:#6b2b45;--soft:#9a5872;--rose:#d9477a;--blush:#ffb7ce;--sage:#8fbf8a;--butter:#ffdc8a;
+--display:"Cherry Bomb One","Chewy",cursive;--body:"Nunito",system-ui,sans-serif;--hand:"Caveat",cursive}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{margin:0;background-color:var(--bg);color:var(--ink);font:600 15px/1.5 var(--body);
+background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='28' height='32'%3E%3Cg fill='none' stroke='%23fff' stroke-opacity='.45' stroke-width='5' stroke-linecap='round'%3E%3Cpath d='M5 5q1 11 9 17M23 5q-1 11-9 17'/%3E%3C/g%3E%3C/svg%3E")}
+h1,h2,h3{font-family:var(--display);font-weight:400;margin:0;text-wrap:balance;letter-spacing:.02em}
+h1{font-size:clamp(2rem,7vw,3.2rem);color:var(--rose);text-shadow:2px 2px 0 #fff,4px 4px 0 var(--blush);line-height:1.1}
+h2{font-size:1.35rem;color:var(--rose)}
+h3{font-size:1.05rem}
+.wrap{max-width:1080px;margin:0 auto;padding-block:12px 110px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+header{text-align:center;display:grid;gap:10px;justify-items:center}
+.bunting{width:100%;height:46px}
+.hand{font-family:var(--hand);font-size:1.35rem;line-height:1.3;font-weight:700}
+.muted{color:var(--soft);font-size:.86rem}
+nav{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;margin:14px 0 18px}
+button,.btn{font:800 .9rem var(--body);color:var(--ink);background:#fff;border:2px solid var(--blush);border-radius:999px;padding:8px 14px;cursor:pointer}
+button:hover{background:#fff0f5}
+button.main{background:var(--rose);border-color:var(--rose);color:#fff}
+nav button[aria-current="true"]{background:var(--rose);border-color:#fff;color:#fff;outline:2px dashed var(--rose);outline-offset:2px}
+button.tiny{padding:3px 10px;font-size:.78rem}
+:focus-visible{outline:3px solid var(--ink);outline-offset:2px}
+input,select,textarea{font:600 .95rem var(--body);color:var(--ink);background:#fff;border:2px solid var(--blush);border-radius:14px;padding:8px 10px;width:100%;min-width:0}
+input[type=color]{width:52px;height:40px;padding:3px;cursor:pointer;flex:none}
+input[type=checkbox]{width:22px;height:22px;accent-color:var(--rose);flex:none;margin:2px 0 0;padding:0;cursor:pointer}
+label{display:grid;gap:3px;font-size:.8rem;color:var(--soft);min-width:0}
+form{display:grid;gap:10px}
+.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px}
+.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.between{justify-content:space-between}
+.card{background:var(--paper);border-radius:26px;padding:18px;box-shadow:0 0 0 2px var(--blush),0 8px 0 2px #f79cba55;position:relative;min-width:0;display:grid;gap:12px;align-content:start}
+.card::after{content:"";position:absolute;inset:6px;border:2px dashed #f49ab8;border-radius:20px;pointer-events:none}
+.card>*{position:relative;z-index:1}
+.grid{display:grid;gap:22px;grid-template-columns:minmax(0,1fr)}
+@media(min-width:860px){.home{grid-template-columns:minmax(0,1.6fr) minmax(0,1fr)}.half{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.stack{display:grid;gap:22px;align-content:start;min-width:0}
+.meters{display:grid;gap:14px;grid-template-columns:repeat(auto-fill,minmax(230px,1fr))}
+.meter{background:#fff;border:2px solid var(--blush);border-radius:20px;padding:12px 14px;display:grid;gap:6px;min-width:0}
+.meter b.num{font:400 2.1rem var(--display);color:var(--rose);line-height:1}
+.track{height:14px;border-radius:99px;background:#ffe3ec;overflow:hidden}
+.track i{display:block;height:100%;border-radius:99px;background:repeating-linear-gradient(115deg,var(--c,var(--rose)) 0 7px,color-mix(in srgb,var(--c,var(--rose)) 65%,#fff) 7px 12px)}
+.pill{display:inline-block;border-radius:99px;padding:1px 9px;font-size:.72rem;font-weight:800;background:#ffe3ec;border:1px solid var(--blush)}
+.pill.p3{background:var(--rose);border-color:var(--rose);color:#fff}.pill.p2{background:var(--butter);border-color:#e8b94e}
+.cal{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:5px}
+.cal .dow{text-align:center;font-size:.72rem;color:var(--soft)}
+.day{border-radius:14px;padding:4px;min-height:66px;border:2px solid #ffd0df;background:#fff;display:flex;flex-direction:column;align-items:stretch;gap:2px;text-align:left;overflow:hidden}
+.day.out{opacity:.45}.day.today{border-color:var(--rose);background:#ffeaf2}.day.sel{box-shadow:0 0 0 3px var(--rose)}
+.day .n{font-size:.8rem}
+.chip{font-size:.66rem;border-radius:6px;padding:0 4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;background:color-mix(in srgb,var(--c) 30%,#fff);border-left:4px solid var(--c);line-height:1.5}
+.chip.done{text-decoration:line-through;opacity:.6}
+.chip.exam{background:var(--ink);color:#fff;border:0}
+@media(max-width:560px){.day{min-height:48px}.chip{font-size:0;height:6px;padding:0;border:0;background:var(--c)}.chip.exam{background:var(--ink)}}
+.plan{display:flex;gap:10px;align-items:flex-start;background:color-mix(in srgb,var(--c) 17%,#fff);border:2px solid color-mix(in srgb,var(--c) 55%,#fff);border-radius:18px;padding:10px 12px}
+.plan .t{flex:1;min-width:0;overflow-wrap:anywhere}
+.plan.done .title{text-decoration:line-through;opacity:.65}
+.tags{display:flex;gap:4px;flex-wrap:wrap;margin-top:4px}
+.week{display:flex;gap:6px;justify-content:space-between}
+.week span{display:grid;justify-items:center;font-size:.7rem;color:var(--soft)}
+.badges{display:grid;grid-template-columns:repeat(auto-fill,minmax(92px,1fr));gap:10px}
+.badge{display:grid;justify-items:center;align-content:start;text-align:center;font-size:.74rem;border-radius:18px;padding:8px}
+.badge.locked{filter:grayscale(1);opacity:.45}
+.bin{display:block;margin:0 auto;width:min(240px,100%)}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(110px,1fr));gap:10px}
+.stat{background:#fff;border:2px solid var(--blush);border-radius:18px;padding:10px;text-align:center}
+.stat b{display:block;font:400 1.6rem var(--display);color:var(--rose)}
+.chartbox{overflow-x:auto}
+.chartbox svg{display:block;width:100%;min-width:440px;font:700 11px var(--body)}
+.overlay{position:fixed;inset:0;background:#8a2e52aa;display:grid;place-items:center;padding:16px;z-index:40;overflow:auto}
+.overlay .card{width:min(440px,100%);max-height:calc(100dvh - 32px);overflow:auto;text-align:center;justify-items:center}
+.teddybtn{position:fixed;right:calc(12px + env(safe-area-inset-right,0px));bottom:calc(12px + env(safe-area-inset-bottom,0px));z-index:20;padding:4px;width:78px;height:78px;border-radius:50%;border:3px dashed var(--rose);background:#fff;overflow:hidden}
+.teddybtn svg,.teddybtn img{width:100%;height:100%;object-fit:cover;border-radius:50%}
+.face{width:110px;height:110px}img.face{object-fit:cover;border-radius:50%;border:4px dashed var(--rose)}
+.bubble{position:fixed;right:calc(16px + env(safe-area-inset-right,0px));bottom:calc(100px + env(safe-area-inset-bottom,0px));z-index:30;width:min(320px,calc(100% - 32px))}
+.breath{width:140px;height:140px;border-radius:50%;background:radial-gradient(#fff,var(--blush));border:4px dashed var(--rose);animation:br 14s ease-in-out infinite;display:grid;place-items:center}
+@keyframes br{0%{transform:scale(.65)}29%,57%{transform:scale(1)}100%{transform:scale(.65)}}
+.sway{transform-origin:50% 100%;animation:sway 4s ease-in-out infinite}
+@keyframes sway{50%{transform:rotate(3deg)}}
+@media(prefers-reduced-motion:reduce){.sway,.breath{animation:none}}
+body.wide .wrap{max-width:1400px}
+.bigwrap{overflow-x:auto;padding:4px}
+.cal.big{gap:8px;min-width:700px}
+.cal.big .dow{font-size:.95rem}
+.cal.big .day{min-height:128px;padding:7px}
+.cal.big .day .n{font-size:1rem}
+.cal.big .chip{font-size:.8rem;height:auto;padding:2px 5px;border-left:4px solid var(--c);background:color-mix(in srgb,var(--c) 30%,#fff)}
+.cal.big .chip.exam{background:var(--ink);border:0}
+#dayPanel{scroll-margin-top:12px}
+fieldset{border:2px dashed var(--blush);border-radius:16px;margin:0;padding:8px 10px;display:grid;gap:8px;min-width:0}
+legend{font-size:.8rem;color:var(--soft);padding:0 6px}
+#pChaps{display:grid;gap:8px}
+label.pick{display:flex;gap:6px;align-items:center;background:#fff;border:2px solid var(--blush);border-radius:999px;padding:4px 10px;color:var(--ink);cursor:pointer}
+label.pick input{margin:0;width:18px;height:18px}
+.pill.chap{background:#fff}
+.ring{width:84px;height:84px;flex:none}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header><div id="bunting" style="width:100%"></div><h1 id="hello">My study nook</h1><div class="hand">one little stitch at a time</div></header>
+<nav aria-label="Sections"><button data-act="nav" data-v="home">Home</button><button data-act="nav" data-v="calendar">Calendar</button><button data-act="nav" data-v="subjects">Subjects</button><button data-act="nav" data-v="backlog">Backlog bin<span id="binCount"></span></button><button data-act="nav" data-v="progress">Progress</button></nav>
+<p id="warn" class="card" hidden>This browser isn't saving anything (private window?). Open the site in a normal window so your plans stay.</p>
+<main id="main"></main>
+</div>
+<button class="teddybtn" id="teddy" data-act="teddy" aria-label="Talk to teddy"></button>
+<div class="bubble" id="bubble" hidden aria-live="polite"></div>
+<div class="overlay" id="overlay" hidden></div>
+<script>
+/*  ♥ YOUR LOVE NOTES FILE ♥
+    This is the only file you need to edit. Change the words between the "quotes",
+    keep the quotes and the commas, then save.
+    Add as many lines to any list as you like. One is picked at random.
+*/
+window.NOOK = {
+  herName: "Dr. PriyaPuchku",          // what the website calls her
+  yourName: "Moon",       // how you sign your notes
+  mascotPhoto: "",              // to use your own picture: upload me.jpg next to this file, then write "me.jpg"
+
+  // Welcome screen, by time of day (her device's clock)
+  greetings: {
+    earlyMorning: { title: "You're up early", notes: [            // 5am – 8am
+      "The sun is barely awake and you already are. I'm so proud of you, amar PuchkuRani.",
+      "My Sunshine! Sip something warm first, then we begin." ] },
+    morning: { title: "Good morning", notes: [                    // 8am – 12pm
+      "Good morning, Babypuchkuuuu. These flowers are for you and your beautiful brain.",
+      "A fresh day, a fresh page. One little stitch at a time, okay?" ] },
+    afternoon: { title: "Good afternoon", notes: [                // 12pm – 5pm
+      "Have you eaten? Please eat. Then come back and be brilliant.",
+      "Halfway through the day and I'm still thinking about you." ] },
+    evening: { title: "Good evening", notes: [                    // 5pm – 9pm
+      "Whatever you managed today counts. I'm proud of all of it.",
+      "The sky is turning pink, just like your little study nook.Keep going I am here with you always Sweetheart" ] },
+    night: { title: "Hello, Amar Darlingg", notes: [                  // 9pm – 12am
+      "One gentle session, then rest. You matter more than any syllabus and I love you endlessly",
+      "I hope today was kind to you. If it wasn't, come here for a hug." ] },
+    lateNight: { title: "Still awake?", notes: [                  // 12am – 5am
+      "It's very late, my love. Sleep helps you remember what you studied.",
+      "Close the books soon, okay? I'll keep your flowers safe till morning." ] }
+  },
+
+  // Reminders (in minutes). They show while the website is open.
+  timing: { water: 45, break: 50, breathe: 90, longStudy: 120 },
+  water:   [ "Water break! Three big sips for me, please.", "Hydrate, my little flower. Flowers need water." ],
+  breaks:  [ "You've worked so well. Stand up, stretch, look at something far away.", "Break time! Five minutes. The books will wait." ],
+  breathe: [ "Breathe with me for a moment. You're safe and you're doing fine.", "Shoulders down, jaw soft. Slow breaths with me." ],
+  planReminder: [ "Psst, it's time for this one:", "Your plan is waiting for you:" ],
+  planDone: [ "You did it! I knew you would.", "Ticked! One more pretty stitch in your blanket.", "Look at you go. So proud of you Jaanu you did very well!" ],
+
+  // Motivation (the "I need a pep talk" button, and after long study sessions)
+  motivation: [
+    "My love, you don't have to finish everything today. A crochet blanket is made one loop at a time, and nobody looks at the first loop and calls it a failure. Do the next small thing. I'm cheering for you the whole way.",
+    "I know it feels heavy sometimes. You've been through hard chapters before and you got to the end of them. You are clever, you are stubborn in the best way, and you are not doing this alone.",
+    "Look how long you've stayed with it. That takes real strength. Whatever the result, the girl who keeps trying is the one I adore.",
+      "Babu its fine if you dont get everything done today, showing up matters the most and always remember you'll be able to do it no matter what.It is meant for you and it wil be yours!!",
+    "That medical seat is yours and you will be a doctor one day, for that today will count and your hardwork would give you your sweet result!!",
+    "You are close jaanu just a bit more and you'll be done Sweetheart I am here with you",
+    " You can do it my Doctor Priyiadarshini Senapati, I know its tough but whats strongert is you and your willpower, I know you will do it shona. Show the whole world what you have got MY QUEEEN!!!",
+    " Giving up is not in the blood my Queen and you should fly so high where people cannot see how high you stand."
+  ],
+
+  // Study streak rewards (days in a row)
+  rewards: [
+    { days: 1,   name: "First stitch",     message: "You started! That's the hardest part." },
+    { days: 3,   name: "Little bud",       message: "Three days in a row. Reward: one long hug, redeemable any time." },
+    { days: 7,   name: "Daisy week",       message: "A whole week! I owe you your favourite snack." },
+    { days: 14,  name: "Tulip fortnight",  message: "Two weeks of showing up. Movie date, you pick." },
+    { days: 30,  name: "Rose month",       message: "A month! You deserve real flowers for this one." },
+    { days: 50,  name: "Golden yarn",      message: "Fifty days. I'm completely amazed by you." },
+    { days: 100, name: "Doctor Madam", message: "One hundred days. There are no words, only kisses." }
+  ]
+};window.NOOK_DEFAULT=window.NOOK;window.NOOK=null;
+window.addEventListener('error',function(e){if(e.filename&&e.filename.indexOf('messages.js')>-1)window.NOOK_ERR='line '+e.lineno+', '+e.message});
+</script>
+<script>document.write('<script src="messages.js?v='+Date.now()+'"><\/script>')</script>
+<script>if(!window.NOOK){window.NOOK=window.NOOK_DEFAULT;window.NOOK_ERR=window.NOOK_ERR||"the file was not found";}</script>
+<script>
+(function(){
+const N = window.NOOK || {};
+const KEY = "study-nook-v1";
+const $ = s => document.querySelector(s);
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2,7);
+const pick = a => (a && a.length) ? a[Math.floor(Math.random()*a.length)] : "";
+const iso = d => d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");
+const parse = s => { const [y,m,d] = s.split("-").map(Number); return new Date(y,m-1,d); };
+const today = () => iso(new Date());
+const addDays = (s,n) => { const d = parse(s); d.setDate(d.getDate()+n); return iso(d); };
+const diff = (a,b) => Math.round((parse(b)-parse(a))/864e5);
+const nice = s => parse(s).toLocaleDateString(undefined,{day:"numeric",month:"short",weekday:"short"});
+const hrs = n => (Math.round(n*10)/10) + "h";
+
+const blank = () => ({subjects:[],plans:[],exams:[],hours:{},active:{},seen:[],session:null});
+let S = blank(), storageOk = true;
+try { const r = localStorage.getItem(KEY); if (r) S = Object.assign(blank(), JSON.parse(r)); }
+catch(e){ storageOk = false; }
+const chapsOf = p => p.topics || (p.topic ? [p.topic] : []);
+const migrate = () => S.plans.forEach(p => { p.topics = chapsOf(p); delete p.topic; });
+migrate();
+function chapterInfo(s,t){
+  const ps = S.plans.filter(p => p.subject===s.id && p.topics.includes(t.id)), d = ps.filter(p=>p.done).length;
+  const done = t.done !== undefined ? t.done : ps.length>0 && d===ps.length;
+  return {done, pc: done ? 100 : t.done===false ? 0 : ps.length ? Math.round(d/ps.length*100) : 0, plans: ps.length, ticked: d};
+}
+function addChapters(s,text){
+  return text.split(",").map(x=>x.trim().slice(0,60)).filter(Boolean).map(name=>{
+    let t = s.topics.find(x=>x.name.toLowerCase()===name.toLowerCase());
+    if(!t){ t={id:uid(),name}; s.topics.push(t); }
+    return t.id; });
+}
+const nextTask = () => "Task-" + (1 + Math.max(0, ...S.plans.map(p => Number((/^Task-(\d+)$/.exec(p.title)||[])[1]) || 0)));
+function save(){ try { localStorage.setItem(KEY, JSON.stringify(S)); storageOk = true; } catch(e){ storageOk = false; } }
+
+let view = "home", sel = today(), month = new Date(new Date().getFullYear(), new Date().getMonth(), 1);
+let range = "day", sortBy = "close", editing = null;
+
+const subj = id => S.subjects.find(s => s.id === id);
+const exam = id => S.exams.find(e => e.id === id);
+const colorOf = p => p.color || (subj(p.subject)||{}).color || "#f27aa4";
+const backlog = () => S.plans.filter(p => !p.done && p.date < today()).sort((a,b)=>a.date.localeCompare(b.date));
+
+/* ---------- crochet art ---------- */
+function flower(x,y,r,c,center){
+  let p = "";
+  for(let i=0;i<6;i++){ const a=i*Math.PI/3, cx=x+Math.cos(a)*r*.62, cy=y+Math.sin(a)*r*.62;
+    p += `<circle cx="${cx}" cy="${cy}" r="${r*.48}" fill="${c}"/><circle cx="${cx}" cy="${cy}" r="${r*.3}" fill="none" stroke="#fff" stroke-width="${r*.09}" stroke-dasharray="${r*.14} ${r*.12}"/>`; }
+  return p + `<circle cx="${x}" cy="${y}" r="${r*.4}" fill="${center||"#ffd36b"}"/><circle cx="${x}" cy="${y}" r="${r*.22}" fill="none" stroke="#b9791f" stroke-width="${r*.08}" stroke-dasharray="${r*.1} ${r*.08}"/>`;
+}
+function bouquet(){
+  const f = [[55,50,26,"#ff8fb1"],[100,32,29,"#c9a2f0"],[146,52,26,"#ff9d7a"],[78,82,23,"#ffffff"],[122,80,24,"#f0628f"]];
+  return `<svg class="sway" viewBox="0 0 200 190" width="200" height="190" role="img" aria-label="A bouquet of crochet flowers">`+
+    f.map(([x,y])=>`<path d="M${x} ${y} Q100 110 100 168" fill="none" stroke="#6fa86a" stroke-width="5" stroke-dasharray="7 2"/>`).join("")+
+    `<path d="M62 100L138 100L106 176Q100 182 94 176Z" fill="#ffc6d9" stroke="#d9477a" stroke-width="2"/><path d="M72 112L128 112M80 128L120 128M87 144L113 144" stroke="#fff" stroke-width="4" stroke-dasharray="3 5" stroke-linecap="round"/>`+
+    f.map(a=>flower(...a)).join("")+
+    `<path d="M100 152c-30-20-32 14 0 0c32-20 30 14 0 0l-12 22m12-22l12 22" fill="none" stroke="#d9477a" stroke-width="5" stroke-linecap="round"/></svg>`;
+}
+function teddy(cls){
+  if (N.mascotPhoto) return `<img class="${cls||""}" src="${esc(N.mascotPhoto)}" alt="${esc(N.yourName)}">`;
+  return `<svg class="${cls||""}" viewBox="0 0 100 100" role="img" aria-label="Crochet teddy"><g fill="#d99a6c" stroke="#9c6240" stroke-width="2" stroke-dasharray="4 2"><circle cx="22" cy="24" r="15"/><circle cx="78" cy="24" r="15"/><ellipse cx="50" cy="54" rx="40" ry="37"/></g><circle cx="22" cy="24" r="6" fill="#f6b7c4"/><circle cx="78" cy="24" r="6" fill="#f6b7c4"/><ellipse cx="50" cy="66" rx="19" ry="15" fill="#f8dcc0"/><circle cx="35" cy="49" r="4.5" fill="#4a2a1c"/><circle cx="65" cy="49" r="4.5" fill="#4a2a1c"/><circle cx="36.5" cy="47.5" r="1.4" fill="#fff"/><circle cx="66.5" cy="47.5" r="1.4" fill="#fff"/><ellipse cx="50" cy="60" rx="6" ry="4.5" fill="#4a2a1c"/><path d="M50 64v6q-6 5-11 0m11 0q6 5 11 0" fill="none" stroke="#4a2a1c" stroke-width="2" stroke-linecap="round"/><circle cx="24" cy="63" r="6" fill="#ff8fab" opacity=".7"/><circle cx="76" cy="63" r="6" fill="#ff8fab" opacity=".7"/>${flower(76,17,13,"#ff7ba6")}</svg>`;
+}
+function bunting(){
+  const c=["#ff8fb1","#fff","#c9a2f0","#ffd36b","#a9d6a3"]; let s="";
+  for(let i=0;i<20;i++){ const x=i*50+25, y=8+Math.sin(i/19*Math.PI)*8; s+=flower(x,y+9,i%2?11:15,c[i%5], c[i%5]==="#ffd36b"?"#ff8fb1":null); }
+  return `<svg class="bunting" viewBox="0 0 1000 46" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><path d="M0 8Q500 34 1000 8" fill="none" stroke="#d9477a" stroke-width="3" stroke-dasharray="9 4"/>${s}</svg>`;
+}
+function bin(n){
+  const c=["#ff8fb1","#c9a2f0","#ffd36b","#a9d6a3","#9fd0ee","#ff9d7a"]; let balls="";
+  for(let i=0;i<Math.min(n,30);i++){ const row=Math.floor(i/5), x=62+(i%5)*24+(row%2)*7, y=205-row*22, col=c[i%6];
+    balls+=`<circle cx="${x}" cy="${y}" r="13" fill="${col}"/><path d="M${x-10} ${y-6}q12 2 18 14M${x-12} ${y+2}q10 0 15 10M${x-3} ${y-12}q10 6 14 14" fill="none" stroke="#fff" stroke-width="1.8"/>`; }
+  return `<svg class="bin" viewBox="0 0 220 250" role="img" aria-label="Backlog bin holding ${n} plans">${balls}<path d="M38 62L56 224Q58 234 70 234H150Q162 234 164 224L182 62Z" fill="#ffc6d9" fill-opacity=".38" stroke="#d9477a" stroke-width="4"/><path d="M75 75L84 222M110 75V222M145 75L136 222" stroke="#d9477a" stroke-width="2.5" stroke-dasharray="6 6" opacity=".5"/><rect x="28" y="46" width="164" height="18" rx="9" fill="#f783aa" stroke="#d9477a" stroke-width="3"/><path d="M88 45q0-20 22-20t22 20" fill="none" stroke="#d9477a" stroke-width="7"/><rect x="62" y="110" width="96" height="30" rx="9" fill="#fff" stroke="#d9477a" stroke-width="2" stroke-dasharray="5 3"/><text x="110" y="131" text-anchor="middle" font-size="18" fill="#d9477a" font-family="Cherry Bomb One,cursive">backlogs</text></svg>`;
+}
+
+/* ---------- streak ---------- */
+function markActive(){ S.active[today()] = true; save(); checkRewards(); }
+function streak(){
+  let d = today(); if (!S.active[d]) d = addDays(d,-1);
+  let n = 0; while (S.active[d]) { n++; d = addDays(d,-1); }
+  return n;
+}
+function checkRewards(){
+  const n = streak();
+  const fresh = (N.rewards||[]).filter(r => n >= r.days && !S.seen.includes(r.days));
+  if (!fresh.length) return;
+  fresh.forEach(r => S.seen.push(r.days)); save();
+  const r = fresh[fresh.length-1];
+  popup(`${bouquet()}<h2>${esc(r.name)}</h2><p class="hand">${esc(r.message)}</p><p class="muted">${n} day streak</p>`, "Yay!");
+}
+
+/* ---------- popups and teddy ---------- */
+const queue = [];
+function popup(html, button){ queue.push({html,button}); if (!$("#overlay").firstChild) nextPopup(); }
+function nextPopup(){
+  const p = queue.shift(), o = $("#overlay");
+  o.innerHTML = p ? `<div class="card" role="dialog" aria-modal="true">${p.html}<button class="main" data-act="close">${p.button||"Okay"}</button></div>` : "";
+  o.hidden = !p;
+  if (p) o.querySelector("[data-act=close]").focus();
+}
+let bubbleTimer;
+function say(text, extra){
+  const b = $("#bubble");
+  b.innerHTML = `<div class="card"><div class="row" style="flex-wrap:nowrap;align-items:flex-start"><div style="width:52px;flex:none">${teddy("")}</div><p class="hand" style="margin:0;min-width:0">${esc(text)}</p></div><div class="row">${extra||""}<button class="tiny" data-act="hush">Okay</button></div></div>`;
+  b.hidden = false; clearTimeout(bubbleTimer);
+  bubbleTimer = setTimeout(()=>{ b.hidden = true; }, 60000);
+}
+function breathe(){
+  popup(`<h2>Breathe with me</h2><p class="hand">${esc(pick(N.breathe))}</p><div style="padding:12px"><div class="breath">${teddy("face")}</div></div><p class="muted">In as the circle grows for 4, hold for 4, out as it shrinks for 6.</p>`, "I feel better");
+}
+function pepTalk(){ popup(`${teddy("face")}<h2>Come here</h2><p class="hand">${esc(pick(N.motivation))}</p><p class="muted">Love, ${esc(N.yourName)}</p>`, "Thank you"); }
+
+function welcome(){
+  const h = new Date().getHours();
+  const k = h<5?"lateNight":h<8?"earlyMorning":h<12?"morning":h<17?"afternoon":h<21?"evening":"night";
+  const g = (N.greetings||{})[k] || {title:"Hello",notes:[""]};
+  const t = S.plans.filter(p=>p.date===today()&&!p.done).length, b = backlog().length;
+  const nextEx = S.exams.filter(e=>!e.done && e.date>=today()).sort((a,c)=>a.date.localeCompare(c.date))[0];
+  popup(`${bouquet()}<h2>${esc(g.title)}, ${esc(N.herName)}</h2><p class="hand">${esc(pick(g.notes))}</p><p class="muted">Love, ${esc(N.yourName)}</p>`+
+    (t||b||nextEx ? `<p>${t?`${t} plan${t>1?"s":""} waiting today. `:""}${b?`${b} in the backlog bin. `:""}${nextEx?`${esc(nextEx.name)}: ${daysText(nextEx.date)}.`:""}</p>`:""), "Open my study nook");
+}
+const daysText = d => { const n = diff(today(),d); return n<0?`${-n} day${n<-1?"s":""} ago`:n===0?"today":n===1?"tomorrow":`${n} days left`; };
+
+/* ---------- pieces ---------- */
+function planHTML(p, inBin){
+  const s = subj(p.subject), e = exam(p.exam), ts = s ? s.topics.filter(x=>p.topics.includes(x.id)) : [];
+  const late = !p.done && p.date < today();
+  return `<div class="plan ${p.done?"done":""}" style="--c:${esc(colorOf(p))}">
+  <input type="checkbox" id="c-${p.id}" data-act="toggle" data-id="${p.id}" ${p.done?"checked":""} aria-label="Mark ${esc(p.title)} done">
+  <div class="t"><div class="title">${esc(p.title)}</div><div class="tags">
+  ${s?`<span class="pill">${esc(s.name)}</span>`:""}${ts.map(t=>`<span class="pill chap">${esc(t.name)}</span>`).join("")}<span class="pill">${nice(p.date)}${p.time?" "+esc(p.time):""}</span>${e?`<span class="pill">for ${esc(e.name)}</span>`:""}${late?`<span class="pill p3">backlog</span>`:""}</div>
+  <div class="row" style="margin-top:6px">${inBin?`<button class="tiny" data-act="restore" data-id="${p.id}">Move to today</button><input type="date" style="width:auto;padding:2px 6px" min="${today()}" data-act="resched" data-id="${p.id}" aria-label="Move to another day">`:""}<button class="tiny" data-act="edit" data-id="${p.id}">Edit</button><button class="tiny" data-act="delplan" data-id="${p.id}">Delete</button></div></div></div>`;
+}
+function metersHTML(){
+  const list = S.exams.filter(e=>!e.done).sort((a,b)=> sortBy==="priority" ? b.priority-a.priority || a.date.localeCompare(b.date) : a.date.localeCompare(b.date) || b.priority-a.priority);
+  if (!list.length) return `<p class="muted">Add an exam or deadline below and its countdown will appear here.</p>`;
+  return `<div class="meters">`+list.map(e=>{
+    const total = Math.max(1, diff(e.created, e.date)), gone = Math.min(100, Math.max(0, diff(e.created,today())/total*100));
+    const ps = S.plans.filter(p=>p.exam===e.id), done = ps.filter(p=>p.done).length, n = diff(today(),e.date);
+    const c = (subj(e.subject)||{}).color || "#d9477a";
+    return `<div class="meter" style="--c:${esc(c)}"><div class="row between"><h3>${esc(e.name)}</h3><span class="pill p${e.priority}">${["","low","medium","high"][e.priority]}</span></div>
+    <div><b class="num">${Math.abs(n)}</b> day${Math.abs(n)===1?"":"s"} ${n<0?"past":"to go"} <span class="muted">· ${nice(e.date)}</span></div>
+    <div class="track" title="Time used"><i style="width:${n<=0?100:gone}%"></i></div>
+    <div class="muted">${ps.length?`${done} of ${ps.length} plans done`:"No plans linked yet"}</div>
+    <div class="row"><button class="tiny" data-act="examdone" data-id="${e.id}">Finished</button><button class="tiny" data-act="delexam" data-id="${e.id}">Delete</button></div></div>`;
+  }).join("")+`</div>`;
+}
+function calendarHTML(big){
+  const y=month.getFullYear(), m=month.getMonth(), start=new Date(y,m,1-((new Date(y,m,1).getDay()+6)%7));
+  const weeks = Math.ceil((((new Date(y,m,1).getDay()+6)%7) + new Date(y,m+1,0).getDate())/7);
+  let cells = ["Mon","Tue","Wed","Thu","Fri","Sat","Sun"].map(d=>`<div class="dow">${d}</div>`).join("");
+  for(let i=0;i<weeks*7;i++){
+    const d = new Date(start.getFullYear(),start.getMonth(),start.getDate()+i), k = iso(d);
+    const items = S.exams.filter(e=>e.date===k).map(e=>`<span class="chip exam">${esc(e.name)}</span>`)
+      .concat(S.plans.filter(p=>p.date===k).map(p=>`<span class="chip ${p.done?"done":""}" style="--c:${esc(colorOf(p))}">${esc(p.title)}</span>`));
+    cells += `<button class="day ${d.getMonth()!==m?"out":""} ${k===today()?"today":""} ${k===sel?"sel":""}" data-act="pickday" data-d="${k}" aria-label="${nice(k)}, ${items.length} items"><span class="n">${d.getDate()}</span>${items.slice(0,big?5:3).join("")}${items.length>(big?5:3)?`<span class="muted" style="font-size:.7rem">+${items.length-(big?5:3)} more</span>`:""}</button>`;
+  }
+  return `<div class="row between"><button data-act="month" data-n="-1" aria-label="Previous month">‹</button><h2>${month.toLocaleDateString(undefined,{month:"long",year:"numeric"})}</h2><button data-act="month" data-n="1" aria-label="Next month">›</button></div><div class="${big?"bigwrap":""}"><div class="cal ${big?"big":""}">${cells}</div></div>`;
+}
+const opt = (v,l,cur) => `<option value="${esc(v)}" ${v===cur?"selected":""}>${esc(l)}</option>`;
+function chapterPicker(s, chosen){
+  if(!s) return `<p class="muted">Pick a subject to choose or add chapters.</p>`;
+  return `${s.topics.length?`<div class="row">${s.topics.map(t=>`<label class="pick"><input type="checkbox" name="chap" value="${t.id}" ${chosen.includes(t.id)?"checked":""}>${esc(t.name)}</label>`).join("")}</div>`:""}
+  <label>New chapters (separate with commas)<input id="pNewChap" maxlength="300" placeholder="Optics, Waves, Thermodynamics"></label>`;
+}
+function planFormHTML(){
+  const p = editing && S.plans.find(x=>x.id===editing);
+  const sid = p ? p.subject : "", s = subj(sid);
+  return `<form id="planForm"><h3>${p?"Edit plan":"Add a plan"}</h3>
+  <label>What will you study? (optional)<input id="pTitle" maxlength="140" value="${p?esc(p.title):""}" placeholder="Leave empty for ${nextTask()}"></label>
+  <label>Subject<select id="pSubject">${opt("","No subject",sid)}${S.subjects.map(x=>opt(x.id,x.name,sid)).join("")}</select></label>
+  <fieldset><legend>Chapters (tick as many as you like)</legend><div id="pChaps">${chapterPicker(s, p?p.topics:[])}</div></fieldset>
+  <div class="two"><label>For which exam<select id="pExam">${opt("","None",p?p.exam:"")}${S.exams.map(x=>opt(x.id,x.name,p?p.exam:"")).join("")}</select></label>
+  <label>Day<input type="date" id="pDate" required value="${p?p.date:sel}"></label>
+  <label>Remind me at<input type="time" id="pTime" value="${p?esc(p.time):""}"></label></div>
+  <div class="row"><input type="color" id="pColor" value="${esc(p?colorOf(p):"#f27aa4")}" data-touched="${p&&p.color?1:0}" aria-label="Plan colour"><span class="muted">Plan colour (follows the subject unless you change it)</span></div>
+  <div class="row"><button class="main">${p?"Save changes":"Add to calendar"}</button>${p?`<button type="button" data-act="canceledit">Cancel</button>`:""}</div></form>`;
+}
+function dayPlans(){
+  const list = S.plans.filter(p=>p.date===sel), ex = S.exams.filter(e=>e.date===sel);
+  return `<h2>${sel===today()?"Today":nice(sel)}</h2>${ex.map(e=>`<div class="pill p3" style="justify-self:start">${esc(e.name)} is on this day</div>`).join("")}
+   ${list.length?list.map(p=>planHTML(p)).join(""):`<p class="muted">Nothing planned for this day yet.</p>`}`;
+}
+function calendarView(){
+  return `<div class="stack"><section class="card">${calendarHTML(true)}<p class="muted">Tap any day to see its plans and add new ones below.</p></section>
+  <div class="grid half" id="dayPanel"><section class="card">${dayPlans()}</section><section class="card">${planFormHTML()}</section></div></div>`;
+}
+
+/* ---------- chapter progress ---------- */
+function ring(pc,c){
+  return `<svg class="ring" viewBox="0 0 100 100" role="img" aria-label="${pc}% of chapters done"><circle cx="50" cy="50" r="40" fill="none" stroke="#ffe3ec" stroke-width="13"/>${pc?`<circle cx="50" cy="50" r="40" fill="none" stroke="${esc(c)}" stroke-width="13" stroke-linecap="round" pathLength="100" stroke-dasharray="${pc} 100" transform="rotate(-90 50 50)"/>`:""}<text x="50" y="57" text-anchor="middle" font-size="21" font-weight="800" fill="#6b2b45">${pc}%</text></svg>`;
+}
+function chapterProgress(){
+  if(!S.subjects.length) return `<p class="muted">Add a subject and its chapters to see their progress here.</p>`;
+  return `<div class="grid half">`+S.subjects.map(s=>{
+    const list=s.topics.map(t=>({t,i:chapterInfo(s,t)})), d=list.filter(x=>x.i.done).length, pc=list.length?Math.round(d/list.length*100):0;
+    return `<div class="meter" style="--c:${esc(s.color)}"><div class="row" style="flex-wrap:nowrap">${ring(pc,s.color)}<div style="min-width:0"><h3>${esc(s.name)}</h3><span class="muted">${d} of ${list.length} chapters done</span></div></div>
+    ${list.map(({t,i})=>`<div><div class="row between" style="flex-wrap:nowrap"><span style="min-width:0;overflow-wrap:anywhere">${esc(t.name)}</span><span class="muted">${i.done?"done":i.pc+"%"}</span></div><div class="track"><i style="width:${i.pc}%"></i></div></div>`).join("")||`<span class="muted">No chapters yet.</span>`}</div>`;
+  }).join("")+`</div>`;
+}
+
+/* ---------- views ---------- */
+function homeView(){
+  const n = streak();
+  let week="";
+  for(let i=6;i>=0;i--){ const k=addDays(today(),-i); week+=`<span><svg viewBox="0 0 30 30" width="30" height="30">${S.active[k]?flower(15,15,14,"#ff7ba6"):`<circle cx="15" cy="15" r="11" fill="#ffe3ec" stroke="#f49ab8" stroke-width="2" stroke-dasharray="4 3"/>`}</svg>${parse(k).toLocaleDateString(undefined,{weekday:"narrow"})}</span>`; }
+  const run = S.session;
+  return `<div class="stack">
+  <section class="card"><div class="row between"><h2>Deadline meter</h2><label class="row">Sort by<select data-act="sort" id="sort" style="width:auto">${opt("close","Closest first",sortBy)}${opt("priority","Priority first",sortBy)}</select></label></div>${metersHTML()}
+   <details><summary class="btn" style="display:inline-block">Add an exam or deadline</summary><form id="examForm" style="margin-top:12px">
+   <div class="two"><label>Name<input id="eName" required maxlength="80" placeholder="Physics final"></label><label>Date<input type="date" id="eDate" required min="${today()}"></label>
+   <label>Priority<select id="ePri">${opt("3","High","2")}${opt("2","Medium","2")}${opt("1","Low","2")}</select></label><label>Subject<select id="eSub">${opt("","None","")}${S.subjects.map(x=>opt(x.id,x.name,"")).join("")}</select></label></div>
+   <div><button class="main">Start the countdown</button></div></form></details></section>
+  <div class="grid home"><section class="card">${calendarHTML()}<div><button class="main" data-act="nav" data-v="calendar">Open the big planner</button></div></section>
+  <section class="card">${dayPlans()}${planFormHTML()}</section></div>
+  <div class="grid half">
+  <section class="card"><h2>${n} day study streak</h2><div class="week">${week}</div><p class="muted">Tick a plan or log study hours each day to keep it blooming.</p>
+   <div class="badges">${(N.rewards||[]).map(r=>{const got=S.seen.includes(r.days);return `<button class="badge ${got?"":"locked"}" data-act="badge" data-n="${r.days}"><svg viewBox="0 0 40 40" width="42" height="42">${flower(20,20,19,"#ff7ba6")}</svg>${esc(r.name)}<span class="muted">${r.days} day${r.days>1?"s":""}</span></button>`}).join("")}</div></section>
+  <section class="card"><h2>Study time</h2><p id="clock" style="font:400 2.4rem var(--display);margin:0;font-variant-numeric:tabular-nums">00:00:00</p>
+   <div class="row"><button class="main" data-act="session">${run?"Stop and save my hours":"Start studying"}</button><button data-act="breathe">Breathing break</button><button data-act="pep">I need a pep talk</button></div>
+   <p class="muted">While the timer runs, teddy reminds you to take breaks and saves the time into your progress.</p></section></div></div>`;
+}
+function subjectsView(){
+  return `<div class="stack"><section class="card"><h2>New subject</h2><form id="subForm" class="row" style="display:flex;flex-wrap:nowrap"><input type="color" id="sColor" value="#c9a2f0" aria-label="Subject colour"><input id="sName" required maxlength="50" placeholder="Subject name" aria-label="Subject name"><button class="main" style="white-space:nowrap">Add</button></form></section>
+  <div class="grid half">${S.subjects.map(s=>{
+    const ps=S.plans.filter(p=>p.subject===s.id), d=ps.filter(p=>p.done).length;
+    const done=s.topics.filter(t=>chapterInfo(s,t).done).length;
+    return `<section class="card" style="--c:${esc(s.color)}"><div class="row" style="flex-wrap:nowrap"><input type="color" id="col-${s.id}" data-act="subcolor" data-id="${s.id}" value="${esc(s.color)}" aria-label="Colour of ${esc(s.name)}"><h2 style="flex:1;min-width:0;overflow-wrap:anywhere">${esc(s.name)}</h2><button class="tiny" data-act="delsub" data-id="${s.id}">Delete</button></div>
+    <div class="track"><i style="width:${s.topics.length?done/s.topics.length*100:0}%"></i></div><p class="muted">${done} of ${s.topics.length} chapters done. Tick a chapter when you finish it.</p>
+    ${s.topics.map(t=>`<div class="row" style="flex-wrap:nowrap"><input type="checkbox" id="ch-${t.id}" data-act="chapdone" data-id="${s.id}" data-t="${t.id}" ${chapterInfo(s,t).done?"checked":""} aria-label="Chapter ${esc(t.name)} done"><span style="flex:1;min-width:0;overflow-wrap:anywhere">${esc(t.name)}</span><button class="tiny" data-act="deltopic" data-id="${s.id}" data-t="${t.id}" aria-label="Remove chapter ${esc(t.name)}">×</button></div>`).join("")||`<span class="muted">No chapters yet.</span>`}
+    <form class="topicForm row" data-id="${s.id}" style="display:flex;flex-wrap:nowrap"><input id="top-${s.id}" required maxlength="300" placeholder="Add chapters, separated by commas" aria-label="New chapters"><button>Add</button></form></section>`}).join("")||`<p class="muted">Add your first subject above, then give it chapters.</p>`}</div></div>`;
+}
+function backlogView(){
+  const l = backlog();
+  return `<div class="grid half"><section class="card" style="text-align:center">${bin(l.length)}<h2>${l.length} in the backlog bin</h2><p class="muted">Unfinished plans drop in here by themselves once their day has passed.</p>${l.length?`<div><button data-act="empty">Empty the bin</button></div>`:""}</section>
+  <section class="card"><h2>What's inside</h2>${l.map(p=>planHTML(p,true)).join("")||`<p class="hand">All clean! Not a single crumpled yarn ball.</p>`}</section></div>`;
+}
+function series(){
+  const out=[], now=new Date();
+  if(range==="day") for(let i=13;i>=0;i--){ const k=addDays(today(),-i); out.push({label:String(parse(k).getDate()),tip:nice(k),v:S.hours[k]||0}); }
+  else if(range==="week"){ const mon=addDays(today(),-((now.getDay()+6)%7));
+    for(let i=7;i>=0;i--){ const a=addDays(mon,-7*i); let v=0; for(let j=0;j<7;j++) v+=S.hours[addDays(a,j)]||0; out.push({label:parse(a).toLocaleDateString(undefined,{day:"numeric",month:"short"}),tip:"Week of "+nice(a),v}); } }
+  else for(let i=11;i>=0;i--){ const d=new Date(now.getFullYear(),now.getMonth()-i,1), k=iso(d).slice(0,7);
+    out.push({label:d.toLocaleDateString(undefined,{month:"short"}),tip:d.toLocaleDateString(undefined,{month:"long",year:"numeric"}),v:Object.entries(S.hours).filter(([h])=>h.startsWith(k)).reduce((t,[,v])=>t+v,0)}); }
+  return out;
+}
+function chart(){
+  const d=series(), max=Math.max(1,...d.map(x=>x.v)), top=Math.ceil(max/(max>10?5:1))*(max>10?5:1), W=640, H=230, bw=(W-40)/d.length;
+  let s="";
+  for(const f of [0,.5,1]){ const y=195-f*165; s+=`<line x1="34" x2="${W}" y1="${y}" y2="${y}" stroke="#ffd0df" stroke-dasharray="4 4"/><text x="28" y="${y+4}" text-anchor="end" fill="#9a5872">${Math.round(top*f*10)/10}</text>`; }
+  d.forEach((x,i)=>{ const h=x.v/top*165, cx=38+i*bw+bw/2, w=Math.min(34,bw-8);
+    s+=`<g><title>${esc(x.tip)}: ${hrs(x.v)}</title><rect x="${38+i*bw}" y="20" width="${bw}" height="180" fill="transparent"/>${x.v?`<rect x="${cx-w/2}" y="${195-h}" width="${w}" height="${h}" rx="${Math.min(7,h/2)}" fill="#d9477a"/><text x="${cx}" y="${189-h}" text-anchor="middle" fill="#6b2b45">${hrs(x.v)}</text>`:""}<text x="${cx}" y="215" text-anchor="middle" fill="#9a5872">${esc(x.label)}</text></g>`; });
+  return `<div class="chartbox"><svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Hours studied per ${range}">${s}</svg></div>`;
+}
+function progressView(){
+  const t=today(), mon=addDays(t,-((new Date().getDay()+6)%7));
+  const sum=f=>Object.entries(S.hours).filter(([k])=>f(k)).reduce((a,[,v])=>a+v,0);
+  const done=S.plans.filter(p=>p.done).length;
+  return `<div class="stack"><div class="stats">
+  <div class="stat"><b>${hrs(S.hours[t]||0)}</b>today</div><div class="stat"><b>${hrs(sum(k=>k>=mon&&k<=t))}</b>this week</div><div class="stat"><b>${hrs(sum(k=>k.startsWith(t.slice(0,7))))}</b>this month</div><div class="stat"><b>${hrs(sum(()=>true))}</b>all time</div><div class="stat"><b>${done}/${S.plans.length}</b>plans done</div></div>
+  <section class="card"><div class="row between"><h2>Hours studied</h2><div class="row">${[["day","Daily"],["week","Weekly"],["month","Monthly"]].map(([k,l])=>`<button class="tiny ${range===k?"main":""}" data-act="range" data-r="${k}">${l}</button>`).join("")}</div></div>${chart()}</section>
+  <div class="stack"><section class="card"><h2>Log your hours</h2><form id="hourForm"><div class="two"><label>Day<input type="date" id="hDate" required max="${t}" value="${t}"></label><label>Total hours that day<input type="number" id="hVal" required min="0" max="24" step="any" value="${S.hours[t]?Math.round(S.hours[t]*100)/100:""}"></label></div><div><button class="main">Save hours</button></div></form></section>
+  </div>
+  <section class="card"><h2>Chapter progress by subject</h2>${chapterProgress()}</section>
+  <section class="card"><h2>Keep your data safe</h2><p class="muted">Everything is saved in this browser on this device. Copy a backup now and then, or to move to another phone or laptop.</p><textarea id="backup" rows="3" aria-label="Backup code" placeholder="Paste a backup here to restore it"></textarea><div class="row"><button data-act="backup">Copy my backup</button><button data-act="load">Restore from the box</button></div></section></div>`;
+}
+function render(){
+  const b = backlog().length;
+  document.querySelectorAll("nav button").forEach(x=>x.setAttribute("aria-current", x.dataset.v===view));
+  $("#binCount").textContent = b ? ` (${b})` : "";
+  $("#warn").hidden = storageOk;
+  document.body.classList.toggle("wide", view==="calendar");
+  $("#main").innerHTML = ({home:homeView,calendar:calendarView,subjects:subjectsView,backlog:backlogView,progress:progressView}[view])();
+  clock();
+}
+
+/* ---------- session and reminders ---------- */
+const last = {water:Date.now(), break:Date.now(), breathe:Date.now(), longStudy:Date.now()};
+function clock(){
+  const el=$("#clock"); if(!el) return;
+  const s = S.session ? Math.floor((Date.now()-S.session)/1000) : 0;
+  el.textContent = [s/3600,s/60%60,s%60].map(x=>String(Math.floor(x)).padStart(2,"0")).join(":");
+}
+let shownDay = today();
+function tick(){
+  const now = Date.now(), T = N.timing||{};
+  const due = k => T[k] > 0 && now-last[k] >= T[k]*6e4;
+  if (S.session && due("longStudy")) { last.longStudy=now; pepTalk(); }
+  else if (S.session && due("breathe")) { last.breathe=now; say(pick(N.breathe), `<button class="tiny main" data-act="breathe">Breathe with me</button>`); }
+  else if (S.session && due("break")) { last.break=now; say(pick(N.breaks)); }
+  else if (due("water")) { last.water=now; say(pick(N.water)); }
+  const hm = new Date().toTimeString().slice(0,5);
+  const p = S.plans.find(x=>!x.done && !x.reminded && x.date===today() && x.time && x.time<=hm);
+  if (p) { p.reminded = true; save(); say(`${pick(N.planReminder)} ${p.title}`); }
+  if (shownDay !== today()) { if (sel===shownDay) sel=today(); shownDay = today(); render(); }
+}
+
+/* ---------- events ---------- */
+document.addEventListener("click", e=>{
+  const b = e.target.closest("[data-act]"); if(!b || ["SELECT","INPUT"].includes(b.tagName) && b.type!=="checkbox") return;
+  const a=b.dataset.act, id=b.dataset.id;
+  if(a==="close") return nextPopup();
+  if(a==="hush") return void($("#bubble").hidden=true);
+  if(a==="pep") return pepTalk();
+  if(a==="breathe"){ $("#bubble").hidden=true; return breathe(); }
+  if(a==="teddy") return say(pick([].concat(N.water||[],N.breaks||[],N.planDone||[])), `<button class="tiny main" data-act="pep">Pep talk</button><button class="tiny" data-act="breathe">Breathe</button>`);
+  if(a==="nav"){ view=b.dataset.v; editing=null; sel=today(); month=new Date(new Date().getFullYear(),new Date().getMonth(),1); history.replaceState(null,"","#"+view); }
+  if(a==="pickday"){ sel=b.dataset.d; editing=null; if(view==="calendar"){ render(); $("#dayPanel").scrollIntoView({behavior:"smooth",block:"start"}); return; } }
+  if(a==="month") month=new Date(month.getFullYear(), month.getMonth()+Number(b.dataset.n), 1);
+  if(a==="range") range=b.dataset.r;
+  if(a==="badge"){ const r=(N.rewards||[]).find(x=>x.days===Number(b.dataset.n)), got=S.seen.includes(r.days);
+    return popup(got?`${bouquet()}<h2>${esc(r.name)}</h2><p class="hand">${esc(r.message)}</p>`:`${teddy("face")}<h2>Still wrapped</h2><p class="hand">Reach a ${r.days} day streak to open this gift.</p>`); }
+  if(a==="chapdone"){ const t=subj(id).topics.find(x=>x.id===b.dataset.t); t.done=b.checked; save(); if(t.done) say(pick(N.planDone)); }
+  if(a==="toggle"){ const p=S.plans.find(x=>x.id===id); p.done=b.checked;
+    const s0=subj(p.subject); if(s0) s0.topics.forEach(t=>{ if(p.topics.includes(t.id)) delete t.done; }); p.doneOn=p.done?today():null; save();
+    if(p.done){ say(pick(N.planDone)); markActive(); }
+    else { const d=today(); if(!S.plans.some(x=>x.done&&x.doneOn===d) && !S.hours[d]) delete S.active[d]; save(); } }
+  if(a==="restore"){ const p=S.plans.find(x=>x.id===id); p.date=today(); p.reminded=false; save(); }
+  if(a==="edit"){ editing=id; view=view==="home"?"home":"calendar"; sel=S.plans.find(x=>x.id===id).date; const d=parse(sel); month=new Date(d.getFullYear(),d.getMonth(),1); render(); $("#pTitle").focus(); return; }
+  if(a==="canceledit") editing=null;
+  if(["delplan","delexam","delsub","empty"].includes(a) && !b.dataset.sure){ b.dataset.sure=1; b.textContent="Tap again to confirm"; return; }
+  if(a==="delplan"){ S.plans=S.plans.filter(x=>x.id!==id); if(editing===id) editing=null; save(); }
+  if(a==="empty"){ const gone=new Set(backlog().map(p=>p.id)); S.plans=S.plans.filter(p=>!gone.has(p.id)); save(); }
+  if(a==="delexam"){ S.exams=S.exams.filter(x=>x.id!==id); save(); }
+  if(a==="examdone"){ exam(id).done=true; save(); say(pick(N.planDone)); }
+  if(a==="delsub"){ S.subjects=S.subjects.filter(x=>x.id!==id); save(); }
+  if(a==="deltopic"){ const s=subj(id); s.topics=s.topics.filter(t=>t.id!==b.dataset.t); S.plans.forEach(p=>p.topics=p.topics.filter(x=>x!==b.dataset.t)); save(); }
+  if(a==="session"){
+    if(S.session){ const h=Math.min((Date.now()-S.session)/36e5, 16); S.session=null;
+      if(h>=1/60){ S.hours[today()]=(S.hours[today()]||0)+h; say(`Saved ${Math.round(h*60)} minutes. ${pick(N.planDone)}`); markActive(); } }
+    else { S.session=Date.now(); last.break=last.breathe=last.longStudy=Date.now(); }
+    save(); }
+  if(a==="backup"){ const box=$("#backup"); box.value=JSON.stringify(S); const sel_=()=>{box.select(); say("Backup is in the box. Select it and copy.");};
+    try{ navigator.clipboard.writeText(box.value).then(()=>say("Backup copied! Paste it somewhere safe."), sel_);}catch(err){sel_();} return; }
+  if(a==="load"){ try{ const d=JSON.parse($("#backup").value); if(!Array.isArray(d.plans)||!Array.isArray(d.subjects)) throw 0;
+      if(!b.dataset.sure){ b.dataset.sure=1; b.textContent="Tap again to replace everything"; return; }
+      S=Object.assign(blank(),d); migrate(); save(); say("All your things are back."); }catch(err){ return say("That doesn't look like a backup. Paste the whole thing and try again."); } }
+  render();
+});
+document.addEventListener("change", e=>{
+  const t=e.target, a=t.dataset.act;
+  if(a==="sort"){ sortBy=t.value; render(); }
+  if(a==="subcolor"){ subj(t.dataset.id).color=t.value; save(); render(); }
+  if(a==="resched" && t.value){ const p=S.plans.find(x=>x.id===t.dataset.id); p.date=t.value; p.reminded=false; save(); render(); }
+  if(t.id==="pSubject"){ const s=subj(t.value); $("#pChaps").innerHTML=chapterPicker(s,[]); const c=$("#pColor"); if(c.dataset.touched!=="1") c.value=s?s.color:"#f27aa4"; }
+  if(t.id==="pColor") t.dataset.touched="1";
+  if(t.id==="hDate") $("#hVal").value=S.hours[t.value]?Math.round(S.hours[t.value]*100)/100:"";
+});
+document.addEventListener("submit", e=>{
+  e.preventDefault(); const f=e.target, v=s=>$(s).value.trim();
+  if(f.id==="planForm"){
+    const old=editing&&S.plans.find(x=>x.id===editing), p=old||{id:uid(),done:false};
+    if(old && (old.date!==v("#pDate")||old.time!==v("#pTime"))) p.reminded=false;
+    const s=subj(v("#pSubject"));
+    let chaps=[...f.querySelectorAll("input[name=chap]:checked")].map(x=>x.value);
+    if(s && $("#pNewChap")) chaps=[...new Set(chaps.concat(addChapters(s,v("#pNewChap"))))];
+    chaps.forEach(c=>{ const t=s.topics.find(x=>x.id===c); if(t && !p.done) delete t.done; });
+    Object.assign(p,{title:v("#pTitle")||nextTask(),subject:v("#pSubject"),topics:chaps,exam:v("#pExam"),date:v("#pDate"),time:v("#pTime"),color:$("#pColor").dataset.touched==="1"?v("#pColor"):""});
+    if(!old) S.plans.push(p); editing=null; sel=p.date; const d=parse(sel); month=new Date(d.getFullYear(),d.getMonth(),1); }
+  else if(f.id==="examForm"){ if(!v("#eName")) return; S.exams.push({id:uid(),name:v("#eName"),date:v("#eDate"),priority:Number(v("#ePri")),subject:v("#eSub"),created:today()}); }
+  else if(f.id==="subForm"){ if(!v("#sName")) return; S.subjects.push({id:uid(),name:v("#sName"),color:v("#sColor"),topics:[]}); }
+  else if(f.classList.contains("topicForm")){ addChapters(subj(f.dataset.id), f.querySelector("input").value); }
+  else if(f.id==="hourForm"){ const d=v("#hDate"), h=Number(v("#hVal")); if(h>0){ S.hours[d]=h; S.active[d]=true; } else { delete S.hours[d]; if(!S.plans.some(p=>p.done&&p.doneOn===d)) delete S.active[d]; } save(); checkRewards(); say("Hours saved. Every one of them counts."); }
+  save(); render();
+});
+
+$("#bunting").innerHTML = bunting();
+$("#hello").textContent = document.title = `${N.herName}'s Study Nook`;
+if (window.NOOK_ERR) { const w=document.createElement("p"); w.className="card"; w.textContent="Your messages.js couldn't be read, so the built-in notes are showing. Problem: "+window.NOOK_ERR; $("#main").before(w); }
+$("#teddy").innerHTML = teddy("");
+const h = location.hash.slice(1); if(["home","calendar","subjects","backlog","progress"].includes(h)) view=h;
+render(); welcome(); checkRewards();
+setInterval(clock,1000); setInterval(tick,15000);
+})();
+</script>
+</body>
+</html>
